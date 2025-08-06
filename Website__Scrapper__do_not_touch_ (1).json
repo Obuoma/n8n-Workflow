@@ -1,0 +1,274 @@
+{
+  "name": "Website_ Scrapper (do not touch)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "885a3a6d-50af-40df-8aa5-75f9c4fa5e6d",
+      "name": "When clicking \"Test workflow\"",
+      "type": "n8n-nodes-base.manualTrigger",
+      "position": [
+        -580,
+        260
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "### You need to setup Microsoft Azure credentials with Microsoft Graph permissions.",
+        "height": 184.90255200662574,
+        "width": 647.927272727273
+      },
+      "id": "63d4162f-3842-47ae-8eab-a828eabd7379",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -200,
+        180
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "### Unlike Google Sheets where we did not need to have a certain format, here we need to create the column headers, otherwise the appending to the sheet won't work.",
+        "height": 183.1237982918667
+      },
+      "id": "16302c76-5004-4cfe-b44a-11a30cafaa3d",
+      "name": "Sticky Note1",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -440,
+        20
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "### For these steps to work you will need to have, Google Sheets \nAPIs enabled in your Google Cloud Account",
+        "height": 135.09744799337426
+      },
+      "id": "4a92f1af-6938-4e56-8a92-e910104a909e",
+      "name": "Sticky Note2",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -100,
+        620
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "## Automated Web Scraping: email a CSV, save to Google Sheets\n\n\n\n\n\n\n\nSet-up steps:\n1. Change the website to scrape in the \"Fetch website content\" node\n2. Configure Microsoft Azure credentials with Microsoft Graph permissions (required for the Save to Microsoft Excel 365 node)\n3. Configure Google Cloud credentials with access to Google Drive, Google Sheets and Gmail APIs (the latter is required for the Send CSV via e-mail node).",
+        "height": 311.3636363636364,
+        "width": 579
+      },
+      "id": "4fdc869c-704c-4105-832e-0ae40ba49ed5",
+      "name": "Sticky Note3",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1020,
+        205.63636363636363
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "url": "https://www.ttb.gov/public-information/foia/list-of-permittees",
+        "options": {}
+      },
+      "id": "ed549af4-df7c-40fd-8408-7cd02864ed86",
+      "name": "Fetch Permit Page",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        -320,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "extractionValues": {
+          "values": [
+            {
+              "key": "fileUrl",
+              "cssSelector": ".usa-card__footer a",
+              "returnValue": "attribute",
+              "attribute": "href"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b340eebc-0a23-421b-98f7-6e07dd756b19",
+      "name": "Extract Permit File Links",
+      "type": "n8n-nodes-base.htmlExtract",
+      "position": [
+        -120,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{$json[\"fileUrl\"]}}",
+              "operation": "endsWith",
+              "value2": ".xlsx"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "d15c1cd5-d3c7-4452-8637-40c22ce0eb5d",
+      "name": "Filter Excel Files",
+      "type": "n8n-nodes-base.if",
+      "position": [
+        60,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $json[\"fileUrl\"].startsWith(\"http\") ? $json[\"fileUrl\"] : \"https://www.ttb.gov\" + $json[\"fileUrl\"] }}\n",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "id": "54c0bfbb-7d7a-42d7-aabb-9877acd7d401",
+      "name": "Download Excel File",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        -400,
+        460
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "71909c87-f984-4ca3-aec8-5d9ebb59bc32",
+      "name": "Read Excel File",
+      "type": "n8n-nodes-base.spreadsheetFile",
+      "position": [
+        -220,
+        460
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1ZFewB6YQcEdhyfvGDsEeBpufCKcf_1-x9L5_ocyB-G4",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1855901603,
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ZFewB6YQcEdhyfvGDsEeBpufCKcf_1-x9L5_ocyB-G4/edit#gid=1855901603"
+        },
+        "options": {
+          "useAppend": true
+        }
+      },
+      "id": "d3474db3-1599-4e52-96a6-7c1ede0a2fa0",
+      "name": "Save to Google Sheets1",
+      "type": "n8n-nodes-base.googleSheets",
+      "position": [
+        -60,
+        460
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "kYndayBOdLHn4ABo",
+          "name": "Google Sheets account 3"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking \"Test workflow\"": {
+      "main": [
+        [
+          {
+            "node": "Fetch Permit Page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Permit Page": {
+      "main": [
+        [
+          {
+            "node": "Extract Permit File Links",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Permit File Links": {
+      "main": [
+        [
+          {
+            "node": "Filter Excel Files",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Excel Files": {
+      "main": [
+        [
+          {
+            "node": "Download Excel File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download Excel File": {
+      "main": [
+        [
+          {
+            "node": "Read Excel File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Excel File": {
+      "main": [
+        [
+          {
+            "node": "Save to Google Sheets1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "3686cc11-410f-425b-bbec-8508a37325e1",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "c4521752dc20c69d6b51b58b0ed3c296009f73ff613f5263296d694d707b747c"
+  },
+  "id": "bR15n5jfy8KLsNAN",
+  "tags": []
+}
